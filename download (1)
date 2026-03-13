@@ -1,0 +1,46 @@
+/*
+  # Create contact_submissions table
+
+  1. New Tables
+    - `contact_submissions`
+      - `id` (uuid, primary key)
+      - `first_name` (text)
+      - `last_name` (text)
+      - `email` (text)
+      - `phone` (text)
+      - `services` (text array)
+      - `photo_url` (text, nullable)
+      - `created_at` (timestamptz)
+  
+  2. Security
+    - Enable RLS on `contact_submissions` table
+    - Add policy for public inserts (for form submissions)
+    - Add policy for reading submissions (admin only - requires auth)
+*/
+
+CREATE TABLE IF NOT EXISTS contact_submissions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  first_name text NOT NULL,
+  last_name text NOT NULL,
+  email text NOT NULL,
+  phone text NOT NULL,
+  services text[] DEFAULT '{}',
+  photo_url text,
+  created_at timestamptz DEFAULT now()
+);
+
+ALTER TABLE contact_submissions ENABLE ROW LEVEL SECURITY;
+
+-- Allow anyone to insert submissions (for the contact form)
+CREATE POLICY "Anyone can submit contact form"
+  ON contact_submissions
+  FOR INSERT
+  TO anon, authenticated
+  WITH CHECK (true);
+
+-- Only authenticated users can read submissions (for admin interface)
+CREATE POLICY "Authenticated users can read submissions"
+  ON contact_submissions
+  FOR SELECT
+  TO authenticated
+  USING (true);

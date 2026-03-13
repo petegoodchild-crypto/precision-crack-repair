@@ -1,0 +1,39 @@
+/*
+  # Create Storage Bucket for Crack Photos
+
+  1. New Storage Bucket
+    - `crack-photos` - Public bucket for storing customer-uploaded crack images
+  
+  2. Storage Policies
+    - Allow public uploads to the bucket
+    - Allow public reads from the bucket
+  
+  3. Notes
+    - Images will be publicly accessible via URL
+    - This allows sharing image URLs via email forms
+*/
+
+-- Create the storage bucket
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'crack-photos',
+  'crack-photos',
+  true,
+  5242880, -- 5MB limit
+  ARRAY['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/heic']
+)
+ON CONFLICT (id) DO NOTHING;
+
+-- Allow anyone to upload images (we'll add filename uniqueness in the app)
+CREATE POLICY "Allow public uploads"
+ON storage.objects
+FOR INSERT
+TO public
+WITH CHECK (bucket_id = 'crack-photos');
+
+-- Allow anyone to read images (public bucket)
+CREATE POLICY "Allow public reads"
+ON storage.objects
+FOR SELECT
+TO public
+USING (bucket_id = 'crack-photos');
